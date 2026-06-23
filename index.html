@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- EmailJS SDK — loaded from official CDN (v4, minified, ~8 kB gzipped) -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
   <style>
     /* ============================================================
@@ -474,6 +476,7 @@
     .contact-form {
       background: var(--bg-2); border: 1px solid var(--border-soft);
       border-radius: var(--radius); padding: 2rem;
+      position: relative; overflow: hidden; /* needed for success overlay */
     }
     .contact-form h3 { font-size: 1.05rem; font-weight: 700; color: var(--text-hi); margin-bottom: 1.5rem; }
 
@@ -508,6 +511,74 @@
     }
     .form-submit:hover { transform: translateY(-2px); box-shadow: 0 0 32px var(--cyan-glow); }
 
+
+    /* ============================================================
+       CONTACT FORM — SUCCESS OVERLAY & ERROR STATE
+    ============================================================ */
+
+    /* Validation error text */
+    #cf-error { transition: opacity .25s; }
+
+    /* Full-card success overlay */
+    #cf-success {
+      display: none;               /* shown via JS after send */
+      position: absolute; inset: 0;
+      background: var(--bg-2);
+      border-radius: var(--radius);
+      z-index: 10;
+      align-items: center; justify-content: center;
+      animation: fadeInOverlay .4s ease;
+    }
+    #cf-success.visible { display: flex; }
+
+    @keyframes fadeInOverlay {
+      from { opacity: 0; transform: scale(.97); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .cf-success-inner {
+      text-align: center; padding: 2.5rem 2rem;
+      display: flex; flex-direction: column; align-items: center; gap: 1rem;
+    }
+
+    /* Animated green checkmark ring */
+    .cf-success-icon {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: rgba(16,185,129,.12);
+      border: 2px solid #10B981;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; color: #10B981;
+      box-shadow: 0 0 0 0 rgba(16,185,129,.4);
+      animation: successPing 1s ease-out .2s both;
+    }
+    @keyframes successPing {
+      0%   { box-shadow: 0 0 0 0   rgba(16,185,129,.5); }
+      70%  { box-shadow: 0 0 0 20px rgba(16,185,129,0); }
+      100% { box-shadow: 0 0 0 0   rgba(16,185,129,0); }
+    }
+
+    .cf-success-inner h4 {
+      font-size: 1.1rem; font-weight: 700; color: var(--text-hi);
+      letter-spacing: -.3px;
+    }
+    .cf-success-inner p {
+      font-size: .9rem; color: var(--text-md);
+    }
+
+    .cf-success-dismiss {
+      margin-top: .5rem;
+      background: transparent; border: 1.5px solid var(--border-soft);
+      border-radius: 50px; padding: .55rem 1.4rem;
+      color: var(--text-md); font-family: 'Inter', sans-serif;
+      font-size: .82rem; font-weight: 600; cursor: pointer;
+      transition: border-color var(--transition), color var(--transition);
+    }
+    .cf-success-dismiss:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* Submit button loading state */
+    .form-submit.loading {
+      opacity: .7; cursor: not-allowed; pointer-events: none;
+    }
     /* ============================================================
        FOOTER
     ============================================================ */
@@ -584,6 +655,121 @@
       .cursor { animation: none; }
       .hero-ring { animation: none; }
       .reveal, .reveal-left, .reveal-right { opacity: 1; transform: none; transition: none; }
+    }
+
+    /* ============================================================
+       CONTACT FORM — SUCCESS OVERLAY
+       Sits absolutely over .contact-form, hidden until JS adds .visible
+    ============================================================ */
+
+    /* The form card needs a positioning context */
+    .contact-form { position: relative; overflow: hidden; }
+
+    /* Full-card overlay — invisible by default */
+    #cf-success {
+      position: absolute;
+      inset: 0;                           /* covers the entire .contact-form card */
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(8, 14, 26, 0.92); /* dark-tinted glass over the form */
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: var(--radius);
+
+      /* Hidden state */
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(.97);
+      transition:
+        opacity  .35s cubic-bezier(.4,0,.2,1),
+        transform .35s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* Visible state — toggled by JS */
+    #cf-success.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    /* Inner content card */
+    .cf-success-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 2.5rem 2rem;
+      max-width: 340px;
+    }
+
+    /* Animated green checkmark ring */
+    .cf-success-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.12);
+      border: 2px solid #10B981;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #10B981;
+      font-size: 1.6rem;
+      margin-bottom: 1.4rem;
+      box-shadow: 0 0 32px rgba(16, 185, 129, 0.3);
+      animation: successPop .45s cubic-bezier(.175,.885,.32,1.275) both;
+    }
+
+    @keyframes successPop {
+      from { transform: scale(0.5); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    .cf-success-inner h4 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-hi);
+      margin-bottom: .45rem;
+      letter-spacing: -.3px;
+    }
+
+    .cf-success-inner p {
+      font-size: .9rem;
+      color: var(--text-md);
+      margin-bottom: 1.8rem;
+      line-height: 1.6;
+    }
+
+    /* "Send another message" dismiss button */
+    .cf-success-dismiss {
+      font-family: 'Inter', sans-serif;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--text-md);
+      background: var(--bg-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 50px;
+      padding: .6rem 1.4rem;
+      cursor: pointer;
+      transition:
+        border-color var(--transition),
+        color        var(--transition),
+        transform    var(--transition);
+    }
+    .cf-success-dismiss:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      transform: translateY(-2px);
+    }
+
+    /* ============================================================
+       CONTACT FORM — BUTTON LOADING STATE
+    ============================================================ */
+    .form-submit.loading {
+      opacity: .7;
+      cursor: not-allowed;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -946,28 +1132,46 @@
 
         <div class="form-row">
           <div class="form-group">
-            <label>Name</label>
-            <input type="text" placeholder="Your name" />
+            <label for="cf-name">Name</label>
+            <input id="cf-name" type="text" placeholder="Your name" autocomplete="name" />
           </div>
           <div class="form-group">
-            <label>Email</label>
-            <input type="email" placeholder="your@email.com" />
+            <label for="cf-email">Email</label>
+            <input id="cf-email" type="email" placeholder="your@email.com" autocomplete="email" />
           </div>
         </div>
 
         <div class="form-group">
-          <label>Subject</label>
-          <input type="text" placeholder="What's this about?" />
+          <label for="cf-subject">Subject</label>
+          <input id="cf-subject" type="text" placeholder="What's this about?" />
         </div>
 
         <div class="form-group">
-          <label>Message</label>
-          <textarea placeholder="Tell me about your project or opportunity..."></textarea>
+          <label for="cf-message">Message</label>
+          <textarea id="cf-message" placeholder="Tell me about your project or opportunity..."></textarea>
         </div>
 
-        <button class="form-submit" onclick="handleFormSubmit(this)">
+        <!-- Inline validation error — hidden until triggered -->
+        <p id="cf-error" style="display:none;font-size:.82rem;color:#F87171;margin-bottom:.75rem;font-weight:500;"></p>
+
+        <button id="cf-submit" class="form-submit" onclick="handleFormSubmit(this)">
           <i class="fas fa-paper-plane"></i> &nbsp;Send Message
         </button>
+
+        <!-- SUCCESS OVERLAY — positioned absolutely over the form card.
+             Hidden by default; revealed by JS after EmailJS confirms delivery. -->
+        <div id="cf-success" role="status" aria-live="polite" aria-atomic="true">
+          <div class="cf-success-inner">
+            <div class="cf-success-icon">
+              <i class="fas fa-check"></i>
+            </div>
+            <h4>Success! Your message was sent.</h4>
+            <p>We will be in touch with you shortly.</p>
+            <button class="cf-success-dismiss" onclick="dismissSuccess()">
+              Send another message
+            </button>
+          </div>
+        </div>
       </div>
 
     </div>
@@ -1047,19 +1251,154 @@
     const heroStats = document.querySelector('.hero-stats');
     if (heroStats) statsObserver.observe(heroStats);
 
-    /* ── Form submit (frontend demo) ── */
+    /* ================================================================
+       EMAILJS — CONTACT FORM
+       ================================================================
+
+       SETUP GUIDE (takes ~5 minutes):
+       ─────────────────────────────────────────────────────────────────
+       1. Create a free account at https://www.emailjs.com
+          (Free tier: 200 emails/month, no backend required.)
+
+       2. Add an Email Service:
+          Dashboard → Email Services → Add New Service
+          Connect your Gmail / Outlook / etc.
+          Copy the generated SERVICE ID  →  paste into EMAILJS_SERVICE_ID below.
+
+       3. Create an Email Template:
+          Dashboard → Email Templates → Create New Template
+          Use these exact template variables in your template body:
+            {{from_name}}    — sender's name
+            {{from_email}}   — sender's email (set as Reply-To)
+            {{subject}}      — message subject
+            {{message}}      — message body
+          Copy the generated TEMPLATE ID  →  paste into EMAILJS_TEMPLATE_ID below.
+
+       4. Get your Public Key:
+          Dashboard → Account → API Keys → Public Key
+          Paste it into EMAILJS_PUBLIC_KEY below.
+
+       5. That's it — no server, no backend, just save & deploy.
+       ================================================================ */
+
+    /* ── YOUR EMAILJS CREDENTIALS — replace with real values ── */
+    const EMAILJS_PUBLIC_KEY   = 'YOUR_PUBLIC_KEY_HERE';   // e.g. 'abc123XYZ'
+    const EMAILJS_SERVICE_ID   = 'YOUR_SERVICE_ID_HERE';   // e.g. 'service_xxxxxxx'
+    const EMAILJS_TEMPLATE_ID  = 'YOUR_TEMPLATE_ID_HERE';  // e.g. 'template_xxxxxxx'
+
+    /* ── Initialise EmailJS with your public key ── */
+    (function () {
+      if (typeof emailjs !== 'undefined') {
+        emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+      }
+    })();
+
+    /* ── Simple email regex for client-side validation ── */
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+    }
+
+    /* ── Show an inline validation error ── */
+    function showError(msg) {
+      const err = document.getElementById('cf-error');
+      err.textContent = msg;
+      err.style.display = 'block';
+    }
+
+    /* ── Clear validation error ── */
+    function clearError() {
+      const err = document.getElementById('cf-error');
+      err.textContent = '';
+      err.style.display = 'none';
+    }
+
+    /* ── Reveal the success overlay ── */
+    function showSuccess() {
+      document.getElementById('cf-success').classList.add('visible');
+    }
+
+    /* ── "Send another message" — hide overlay & reset form ── */
+    function dismissSuccess() {
+      document.getElementById('cf-success').classList.remove('visible');
+      document.getElementById('cf-name').value    = '';
+      document.getElementById('cf-email').value   = '';
+      document.getElementById('cf-subject').value = '';
+      document.getElementById('cf-message').value = '';
+      clearError();
+    }
+
+    /* ── Main submit handler ── */
     function handleFormSubmit(btn) {
-      const original = btn.innerHTML;
-      btn.innerHTML = '<i class="fas fa-check"></i> &nbsp;Message Sent!';
-      btn.style.background = '#10B981';
-      btn.style.boxShadow = '0 0 24px rgba(16,185,129,.4)';
+
+      /* 1. Read field values */
+      const name    = document.getElementById('cf-name').value.trim();
+      const email   = document.getElementById('cf-email').value.trim();
+      const subject = document.getElementById('cf-subject').value.trim();
+      const message = document.getElementById('cf-message').value.trim();
+
+      /* 2. Client-side validation */
+      clearError();
+      if (!name) {
+        showError('Please enter your name.');
+        document.getElementById('cf-name').focus();
+        return;
+      }
+      if (!email || !isValidEmail(email)) {
+        showError('Please enter a valid email address.');
+        document.getElementById('cf-email').focus();
+        return;
+      }
+      if (!subject) {
+        showError('Please enter a subject.');
+        document.getElementById('cf-subject').focus();
+        return;
+      }
+      if (!message) {
+        showError('Please write a message before sending.');
+        document.getElementById('cf-message').focus();
+        return;
+      }
+
+      /* 3. Check EmailJS is loaded */
+      if (typeof emailjs === 'undefined') {
+        showError('Email service failed to load. Please try refreshing the page.');
+        return;
+      }
+
+      /* 4. Put the button into loading state */
+      const originalHTML = btn.innerHTML;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> &nbsp;Sending…';
+      btn.classList.add('loading');
       btn.disabled = true;
-      setTimeout(() => {
-        btn.innerHTML = original;
-        btn.style.background = '';
-        btn.style.boxShadow = '';
-        btn.disabled = false;
-      }, 3500);
+
+      /* 5. Build the template parameters — must match your EmailJS template variables */
+      const templateParams = {
+        from_name  : name,
+        from_email : email,
+        subject    : subject,
+        message    : message
+      };
+
+      /* 6. Send via EmailJS */
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+        .then(function (response) {
+          /* ── SUCCESS ── */
+          console.log('EmailJS OK', response.status, response.text);
+          btn.innerHTML = originalHTML;
+          btn.classList.remove('loading');
+          btn.disabled = false;
+          showSuccess();   /* reveal the green overlay */
+        })
+        .catch(function (error) {
+          /* ── ERROR ── */
+          console.error('EmailJS error:', error);
+          btn.innerHTML = originalHTML;
+          btn.classList.remove('loading');
+          btn.disabled = false;
+          showError(
+            'Sorry, something went wrong. Please email directly: womar6952@gmail.com'
+          );
+        });
     }
   </script>
 </body>
