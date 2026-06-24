@@ -8,22 +8,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <!-- EmailJS SDK — loaded from official CDN (v4, minified, ~8 kB gzipped) -->
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
   <style>
     /* ============================================================
        DESIGN TOKENS
     ============================================================ */
     :root {
-      --bg-0:        #080E1A;   /* deepest — hero */
-      --bg-1:        #0D1526;   /* section alternating */
-      --bg-2:        #111D35;   /* cards */
-      --bg-3:        #162040;   /* card hover / elevated */
-      --cyan:        #00D4FF;   /* primary accent */
+      --bg-0:        #080E1A;
+      --bg-1:        #0D1526;
+      --bg-2:        #111D35;
+      --bg-3:        #162040;
+      --cyan:        #00D4FF;
       --cyan-dim:    rgba(0,212,255,.15);
       --cyan-glow:   rgba(0,212,255,.30);
-      --blue:        #3B82F6;   /* secondary accent */
+      --blue:        #3B82F6;
       --text-hi:     #F0F6FF;
       --text-md:     #9BAECB;
       --text-lo:     #5A6E8A;
@@ -45,6 +43,8 @@
     html {
       scroll-behavior: smooth;
       font-size: 16px;
+      /* Offset anchor targets so they land below the fixed navbar */
+      scroll-padding-top: var(--nav-h);
     }
 
     body {
@@ -160,7 +160,6 @@
       background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,212,255,.06) 0%, transparent 70%);
     }
 
-    /* Animated ring behind monogram */
     .hero-ring-wrap {
       position: relative; display: inline-flex;
       align-items: center; justify-content: center;
@@ -205,7 +204,6 @@
       font-weight: 900; letter-spacing: -2px; line-height: 1.05;
       color: var(--text-hi);
     }
-    /* Animated cursor */
     .cursor {
       display: inline-block; width: 3px; height: .9em;
       background: var(--cyan); margin-left: 4px; vertical-align: middle;
@@ -367,6 +365,7 @@
       background: var(--cyan-dim); display: flex; align-items: center; justify-content: center;
       color: var(--cyan); font-size: 1.1rem;
       border: 1px solid rgba(0,212,255,.2);
+      flex-shrink: 0;
     }
     .skill-cat-title { font-size: .9rem; font-weight: 700; color: var(--text-hi); letter-spacing: .2px; }
     .skill-cat-sub   { font-size: .75rem; color: var(--text-lo); margin-top: 2px; }
@@ -437,148 +436,119 @@
     .project-card:hover .project-arrow { color: var(--cyan); transform: translate(3px,-3px); }
 
     /* ============================================================
-       CONTACT
+       CONTACT — Minimal, no form
     ============================================================ */
     #contact { background: var(--bg-0); }
 
-    .contact-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start;
+    /* Centered layout */
+    .contact-minimal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 3rem;
     }
 
-    .contact-info h3 {
-      font-size: 1.25rem; font-weight: 700; color: var(--text-hi); margin-bottom: .5rem;
+    .contact-minimal .contact-intro {
+      max-width: 540px;
     }
-    .contact-info p { font-size: .95rem; color: var(--text-md); margin-bottom: 2rem; }
-
-    .contact-links { display: flex; flex-direction: column; gap: .85rem; }
-
-    .contact-link {
-      display: flex; align-items: center; gap: 1rem;
-      background: var(--bg-2); border: 1px solid var(--border-soft);
-      border-radius: var(--radius-sm); padding: 1rem 1.2rem;
-      text-decoration: none; color: var(--text-hi);
-      transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+    .contact-minimal .contact-intro p {
+      font-size: 1.05rem;
+      color: var(--text-md);
+      line-height: 1.8;
     }
-    .contact-link:hover { border-color: var(--border); transform: translateX(5px); box-shadow: var(--shadow); }
 
-    .contact-link-icon {
-      width: 42px; height: 42px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1rem; flex-shrink: 0;
+    /* Two-column card row on desktop, stacks on mobile */
+    .contact-cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.25rem;
+      width: 100%;
+      max-width: 640px;
     }
-    .icon-email { background: rgba(59,130,246,.15); color: #60A5FA; border: 1px solid rgba(59,130,246,.2); }
-    .icon-linkedin { background: rgba(14,118,168,.15); color: #38BDF8; border: 1px solid rgba(14,118,168,.2); }
 
-    .contact-link-info small { display: block; font-size: .72rem; color: var(--text-lo); margin-bottom: .15rem; font-weight: 500; letter-spacing: .5px; text-transform: uppercase; }
-    .contact-link-info strong { font-size: .9rem; font-weight: 600; }
-
-    /* Contact form */
-    .contact-form {
-      background: var(--bg-2); border: 1px solid var(--border-soft);
-      border-radius: var(--radius); padding: 2rem;
-      position: relative; overflow: hidden; /* needed for success overlay */
-    }
-    .contact-form h3 { font-size: 1.05rem; font-weight: 700; color: var(--text-hi); margin-bottom: 1.5rem; }
-
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    .form-group { margin-bottom: 1rem; }
-    .form-group label {
-      display: block; font-size: .78rem; font-weight: 600; letter-spacing: .5px;
-      text-transform: uppercase; color: var(--text-lo); margin-bottom: .4rem;
-    }
-    .form-group input,
-    .form-group textarea {
-      width: 100%; background: var(--bg-1); border: 1px solid var(--border-soft);
-      border-radius: var(--radius-sm); padding: .75rem 1rem;
-      color: var(--text-hi); font-family: 'Inter', sans-serif; font-size: .92rem;
-      outline: none; transition: border-color var(--transition), box-shadow var(--transition);
-    }
-    .form-group input:focus,
-    .form-group textarea:focus {
-      border-color: var(--cyan); box-shadow: 0 0 0 3px var(--cyan-dim);
-    }
-    .form-group input::placeholder,
-    .form-group textarea::placeholder { color: var(--text-lo); }
-    .form-group textarea { min-height: 110px; resize: vertical; }
-
-    .form-submit {
-      width: 100%; padding: .85rem; border-radius: 50px;
-      background: var(--cyan); color: #000;
-      font-family: 'Inter', sans-serif; font-size: .95rem; font-weight: 700;
-      border: none; cursor: pointer;
-      box-shadow: 0 0 20px var(--cyan-glow);
-      transition: transform var(--transition), box-shadow var(--transition);
-    }
-    .form-submit:hover { transform: translateY(-2px); box-shadow: 0 0 32px var(--cyan-glow); }
-
-
-    /* ============================================================
-       CONTACT FORM — SUCCESS OVERLAY & ERROR STATE
-    ============================================================ */
-
-    /* Validation error text */
-    #cf-error { transition: opacity .25s; }
-
-    /* Full-card success overlay */
-    #cf-success {
-      display: none;               /* shown via JS after send */
-      position: absolute; inset: 0;
+    .contact-card {
+      flex: 1 1 260px;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
       background: var(--bg-2);
+      border: 1px solid var(--border-soft);
       border-radius: var(--radius);
-      z-index: 10;
-      align-items: center; justify-content: center;
-      animation: fadeInOverlay .4s ease;
+      padding: 1.5rem 1.8rem;
+      text-decoration: none;
+      color: var(--text-hi);
+      transition:
+        border-color var(--transition),
+        transform    var(--transition),
+        box-shadow   var(--transition);
     }
-    #cf-success.visible { display: flex; }
-
-    @keyframes fadeInOverlay {
-      from { opacity: 0; transform: scale(.97); }
-      to   { opacity: 1; transform: scale(1); }
-    }
-
-    .cf-success-inner {
-      text-align: center; padding: 2.5rem 2rem;
-      display: flex; flex-direction: column; align-items: center; gap: 1rem;
+    .contact-card:hover {
+      border-color: var(--border);
+      transform: translateY(-5px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .5);
     }
 
-    /* Animated green checkmark ring */
-    .cf-success-icon {
-      width: 72px; height: 72px; border-radius: 50%;
-      background: rgba(16,185,129,.12);
-      border: 2px solid #10B981;
+    .contact-card-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.8rem; color: #10B981;
-      box-shadow: 0 0 0 0 rgba(16,185,129,.4);
-      animation: successPing 1s ease-out .2s both;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+      transition: transform var(--transition);
     }
-    @keyframes successPing {
-      0%   { box-shadow: 0 0 0 0   rgba(16,185,129,.5); }
-      70%  { box-shadow: 0 0 0 20px rgba(16,185,129,0); }
-      100% { box-shadow: 0 0 0 0   rgba(16,185,129,0); }
+    .contact-card:hover .contact-card-icon { transform: scale(1.08); }
+
+    .icon-email-card {
+      background: rgba(59,130,246,.12);
+      color: #60A5FA;
+      border: 1px solid rgba(59,130,246,.22);
+    }
+    .icon-linkedin-card {
+      background: rgba(14,118,168,.12);
+      color: #38BDF8;
+      border: 1px solid rgba(14,118,168,.22);
     }
 
-    .cf-success-inner h4 {
-      font-size: 1.1rem; font-weight: 700; color: var(--text-hi);
-      letter-spacing: -.3px;
+    .contact-card-body {
+      text-align: left;
     }
-    .cf-success-inner p {
-      font-size: .9rem; color: var(--text-md);
+    .contact-card-body small {
+      display: block;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-lo);
+      margin-bottom: .25rem;
+    }
+    .contact-card-body strong {
+      display: block;
+      font-size: .95rem;
+      font-weight: 600;
+      color: var(--text-hi);
+    }
+    .contact-card-body span {
+      display: block;
+      font-size: .8rem;
+      color: var(--text-lo);
+      margin-top: .15rem;
     }
 
-    .cf-success-dismiss {
-      margin-top: .5rem;
-      background: transparent; border: 1.5px solid var(--border-soft);
-      border-radius: 50px; padding: .55rem 1.4rem;
-      color: var(--text-md); font-family: 'Inter', sans-serif;
-      font-size: .82rem; font-weight: 600; cursor: pointer;
-      transition: border-color var(--transition), color var(--transition);
+    /* Arrow on hover */
+    .contact-card-arrow {
+      margin-left: auto;
+      color: var(--text-lo);
+      font-size: .85rem;
+      transition: color var(--transition), transform var(--transition);
+      flex-shrink: 0;
     }
-    .cf-success-dismiss:hover { border-color: var(--cyan); color: var(--cyan); }
+    .contact-card:hover .contact-card-arrow {
+      color: var(--cyan);
+      transform: translate(3px, -3px);
+    }
 
-    /* Submit button loading state */
-    .form-submit.loading {
-      opacity: .7; cursor: not-allowed; pointer-events: none;
-    }
     /* ============================================================
        FOOTER
     ============================================================ */
@@ -616,7 +586,7 @@
     #scrollTop:hover { transform: translateY(-3px); }
 
     /* ============================================================
-       DIVIDER LINE
+       DIVIDER
     ============================================================ */
     .divider {
       width: 100%; height: 1px;
@@ -629,7 +599,6 @@
     ============================================================ */
     @media (max-width: 900px) {
       .about-grid  { grid-template-columns: 1fr; }
-      .contact-grid { grid-template-columns: 1fr; }
       .project-card { grid-template-columns: auto 1fr; }
       .project-arrow { display: none; }
     }
@@ -639,8 +608,9 @@
       .nav-links, .nav-cta { display: none; }
       .hamburger { display: flex; }
       .hero-stats { gap: 1.5rem; }
-      .form-row { grid-template-columns: 1fr; }
       footer { flex-direction: column; text-align: center; }
+      .contact-cards { flex-direction: column; }
+      .contact-card { flex: 1 1 100%; }
     }
 
     @media (max-width: 480px) {
@@ -655,121 +625,6 @@
       .cursor { animation: none; }
       .hero-ring { animation: none; }
       .reveal, .reveal-left, .reveal-right { opacity: 1; transform: none; transition: none; }
-    }
-
-    /* ============================================================
-       CONTACT FORM — SUCCESS OVERLAY
-       Sits absolutely over .contact-form, hidden until JS adds .visible
-    ============================================================ */
-
-    /* The form card needs a positioning context */
-    .contact-form { position: relative; overflow: hidden; }
-
-    /* Full-card overlay — invisible by default */
-    #cf-success {
-      position: absolute;
-      inset: 0;                           /* covers the entire .contact-form card */
-      z-index: 10;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(8, 14, 26, 0.92); /* dark-tinted glass over the form */
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border-radius: var(--radius);
-
-      /* Hidden state */
-      opacity: 0;
-      pointer-events: none;
-      transform: scale(.97);
-      transition:
-        opacity  .35s cubic-bezier(.4,0,.2,1),
-        transform .35s cubic-bezier(.4,0,.2,1);
-    }
-
-    /* Visible state — toggled by JS */
-    #cf-success.visible {
-      opacity: 1;
-      pointer-events: auto;
-      transform: scale(1);
-    }
-
-    /* Inner content card */
-    .cf-success-inner {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 2.5rem 2rem;
-      max-width: 340px;
-    }
-
-    /* Animated green checkmark ring */
-    .cf-success-icon {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      background: rgba(16, 185, 129, 0.12);
-      border: 2px solid #10B981;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #10B981;
-      font-size: 1.6rem;
-      margin-bottom: 1.4rem;
-      box-shadow: 0 0 32px rgba(16, 185, 129, 0.3);
-      animation: successPop .45s cubic-bezier(.175,.885,.32,1.275) both;
-    }
-
-    @keyframes successPop {
-      from { transform: scale(0.5); opacity: 0; }
-      to   { transform: scale(1);   opacity: 1; }
-    }
-
-    .cf-success-inner h4 {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--text-hi);
-      margin-bottom: .45rem;
-      letter-spacing: -.3px;
-    }
-
-    .cf-success-inner p {
-      font-size: .9rem;
-      color: var(--text-md);
-      margin-bottom: 1.8rem;
-      line-height: 1.6;
-    }
-
-    /* "Send another message" dismiss button */
-    .cf-success-dismiss {
-      font-family: 'Inter', sans-serif;
-      font-size: .85rem;
-      font-weight: 600;
-      color: var(--text-md);
-      background: var(--bg-2);
-      border: 1px solid var(--border-soft);
-      border-radius: 50px;
-      padding: .6rem 1.4rem;
-      cursor: pointer;
-      transition:
-        border-color var(--transition),
-        color        var(--transition),
-        transform    var(--transition);
-    }
-    .cf-success-dismiss:hover {
-      border-color: var(--cyan);
-      color: var(--cyan);
-      transform: translateY(-2px);
-    }
-
-    /* ============================================================
-       CONTACT FORM — BUTTON LOADING STATE
-    ============================================================ */
-    .form-submit.loading {
-      opacity: .7;
-      cursor: not-allowed;
-      pointer-events: none;
     }
   </style>
 </head>
@@ -805,17 +660,14 @@
        HERO
   ══════════════════════════════════════════ -->
   <section id="hero">
-    <!-- Circuit-board ambient background -->
     <div class="circuit-bg">
       <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-        <!-- Horizontal grid lines -->
         <line x1="0" y1="100" x2="1200" y2="100" stroke="#00D4FF" stroke-width=".6"/>
         <line x1="0" y1="200" x2="1200" y2="200" stroke="#00D4FF" stroke-width=".4"/>
         <line x1="0" y1="300" x2="1200" y2="300" stroke="#00D4FF" stroke-width=".6"/>
         <line x1="0" y1="400" x2="1200" y2="400" stroke="#00D4FF" stroke-width=".4"/>
         <line x1="0" y1="500" x2="1200" y2="500" stroke="#00D4FF" stroke-width=".6"/>
         <line x1="0" y1="600" x2="1200" y2="600" stroke="#00D4FF" stroke-width=".4"/>
-        <!-- Vertical grid lines -->
         <line x1="150" y1="0" x2="150" y2="700" stroke="#00D4FF" stroke-width=".4"/>
         <line x1="300" y1="0" x2="300" y2="700" stroke="#00D4FF" stroke-width=".6"/>
         <line x1="450" y1="0" x2="450" y2="700" stroke="#00D4FF" stroke-width=".4"/>
@@ -823,24 +675,20 @@
         <line x1="750" y1="0" x2="750" y2="700" stroke="#00D4FF" stroke-width=".4"/>
         <line x1="900" y1="0" x2="900" y2="700" stroke="#00D4FF" stroke-width=".6"/>
         <line x1="1050" y1="0" x2="1050" y2="700" stroke="#00D4FF" stroke-width=".4"/>
-        <!-- Circuit traces -->
         <path d="M150 200 H380 V300 H600 V200 H750" stroke="#00D4FF" stroke-width="1" fill="none"/>
         <path d="M300 100 V350 H450 V500" stroke="#00D4FF" stroke-width="1" fill="none"/>
         <path d="M600 400 H820 V200 H1050" stroke="#00D4FF" stroke-width="1" fill="none"/>
-        <!-- Nodes -->
         <circle cx="380" cy="200" r="3" fill="#00D4FF"/>
         <circle cx="600" cy="200" r="3" fill="#00D4FF"/>
         <circle cx="450" cy="350" r="3" fill="#00D4FF"/>
         <circle cx="820" cy="400" r="3" fill="#00D4FF"/>
         <circle cx="820" cy="200" r="3" fill="#00D4FF"/>
-        <!-- IC chip outline -->
         <rect x="340" y="270" width="100" height="60" rx="4" stroke="#00D4FF" stroke-width=".8" fill="none"/>
         <rect x="700" y="170" width="80" height="50" rx="4" stroke="#00D4FF" stroke-width=".8" fill="none"/>
       </svg>
     </div>
 
     <div style="position:relative;z-index:1;width:100%;">
-      <!-- Monogram with rings -->
       <div class="hero-ring-wrap">
         <div class="hero-ring"></div>
         <div class="hero-ring"></div>
@@ -955,9 +803,12 @@
 
     <div class="skills-grid">
 
+      <!-- Core Engineering -->
       <div class="skill-cat reveal">
         <div class="skill-cat-header">
-          <div class="skill-cat-icon"><i class="fas fa-microchip"></i></div>
+          <div class="skill-cat-icon">
+            <i class="fas fa-microchip"></i>
+          </div>
           <div>
             <div class="skill-cat-title">Core Engineering</div>
             <div class="skill-cat-sub">Systems & Automation</div>
@@ -972,9 +823,12 @@
         </div>
       </div>
 
+      <!-- Enterprise Security -->
       <div class="skill-cat reveal">
         <div class="skill-cat-header">
-          <div class="skill-cat-icon"><i class="fas fa-video"></i></div>
+          <div class="skill-cat-icon">
+            <i class="fas fa-shield-halved"></i>
+          </div>
           <div>
             <div class="skill-cat-title">Enterprise Security</div>
             <div class="skill-cat-sub">CCTV & Access Control</div>
@@ -990,9 +844,12 @@
         </div>
       </div>
 
+      <!-- Networking -->
       <div class="skill-cat reveal">
         <div class="skill-cat-header">
-          <div class="skill-cat-icon"><i class="fas fa-server"></i></div>
+          <div class="skill-cat-icon">
+            <i class="fas fa-network-wired"></i>
+          </div>
           <div>
             <div class="skill-cat-title">Networking</div>
             <div class="skill-cat-sub">Infrastructure & Routing</div>
@@ -1008,9 +865,12 @@
         </div>
       </div>
 
+      <!-- Software & Virtualization -->
       <div class="skill-cat reveal">
         <div class="skill-cat-header">
-          <div class="skill-cat-icon"><i class="fab fa-docker"></i></div>
+          <div class="skill-cat-icon">
+            <i class="fab fa-docker"></i>
+          </div>
           <div>
             <div class="skill-cat-title">Software & Virtualization</div>
             <div class="skill-cat-sub">DevOps & Environments</div>
@@ -1093,87 +953,57 @@
   <div class="divider"></div>
 
   <!-- ══════════════════════════════════════════
-       CONTACT
+       CONTACT — Minimal (no form)
   ══════════════════════════════════════════ -->
   <section id="contact">
-    <div class="section-eyebrow reveal"><i class="fas fa-satellite-dish"></i> &nbsp;Contact</div>
-    <h2 class="section-title reveal">Let's <span>Work Together</span></h2>
-    <p class="section-sub reveal">Have a project or a role in mind? Reach out directly and I'll respond promptly.</p>
+    <div class="section-eyebrow reveal" style="justify-content:center;">
+      <i class="fas fa-satellite-dish"></i> &nbsp;Contact
+    </div>
+    <h2 class="section-title reveal" style="text-align:center;">Let's <span>Work Together</span></h2>
 
-    <div class="contact-grid">
-
-      <div class="contact-info reveal-left">
-        <h3>Get in Touch</h3>
-        <p>Whether it's an engineering challenge, a deployment question, or a career opportunity — I'm open to conversations that matter.</p>
-
-        <div class="contact-links">
-          <a href="mailto:womar6952@gmail.com" class="contact-link">
-            <div class="contact-link-icon icon-email"><i class="fas fa-envelope"></i></div>
-            <div class="contact-link-info">
-              <small>Email</small>
-              <strong>womar6952@gmail.com</strong>
-            </div>
-            <i class="fas fa-chevron-right" style="margin-left:auto;color:var(--text-lo);font-size:.8rem;"></i>
-          </a>
-
-          <a href="https://www.linkedin.com/in/omar-walid-b227b3322" target="_blank" rel="noopener noreferrer" class="contact-link">
-            <div class="contact-link-icon icon-linkedin"><i class="fab fa-linkedin-in"></i></div>
-            <div class="contact-link-info">
-              <small>LinkedIn</small>
-              <strong>Omar Walid</strong>
-            </div>
-            <i class="fas fa-chevron-right" style="margin-left:auto;color:var(--text-lo);font-size:.8rem;"></i>
-          </a>
-        </div>
+    <div class="contact-minimal">
+      <div class="contact-intro reveal">
+        <p>Have a project or a role in mind? Reach out directly — I'm open to conversations that matter and respond promptly.</p>
       </div>
 
-      <div class="contact-form reveal-right">
-        <h3><i class="fas fa-terminal" style="color:var(--cyan);margin-right:.5rem;font-size:.9rem;"></i>Send a Message</h3>
+      <div class="contact-cards">
 
-        <div class="form-row">
-          <div class="form-group">
-            <label for="cf-name">Name</label>
-            <input id="cf-name" type="text" placeholder="Your name" autocomplete="name" />
+        <!-- Email -->
+        <a href="mailto:womar6952@gmail.com" class="contact-card reveal-left">
+          <div class="contact-card-icon icon-email-card">
+            <i class="fas fa-envelope"></i>
           </div>
-          <div class="form-group">
-            <label for="cf-email">Email</label>
-            <input id="cf-email" type="email" placeholder="your@email.com" autocomplete="email" />
+          <div class="contact-card-body">
+            <small>Email</small>
+            <strong>womar6952@gmail.com</strong>
+            <span>Send a direct message</span>
           </div>
-        </div>
-
-        <div class="form-group">
-          <label for="cf-subject">Subject</label>
-          <input id="cf-subject" type="text" placeholder="What's this about?" />
-        </div>
-
-        <div class="form-group">
-          <label for="cf-message">Message</label>
-          <textarea id="cf-message" placeholder="Tell me about your project or opportunity..."></textarea>
-        </div>
-
-        <!-- Inline validation error — hidden until triggered -->
-        <p id="cf-error" style="display:none;font-size:.82rem;color:#F87171;margin-bottom:.75rem;font-weight:500;"></p>
-
-        <button id="cf-submit" class="form-submit" onclick="handleFormSubmit(this)">
-          <i class="fas fa-paper-plane"></i> &nbsp;Send Message
-        </button>
-
-        <!-- SUCCESS OVERLAY — positioned absolutely over the form card.
-             Hidden by default; revealed by JS after EmailJS confirms delivery. -->
-        <div id="cf-success" role="status" aria-live="polite" aria-atomic="true">
-          <div class="cf-success-inner">
-            <div class="cf-success-icon">
-              <i class="fas fa-check"></i>
-            </div>
-            <h4>Success! Your message was sent.</h4>
-            <p>We will be in touch with you shortly.</p>
-            <button class="cf-success-dismiss" onclick="dismissSuccess()">
-              Send another message
-            </button>
+          <div class="contact-card-arrow">
+            <i class="fas fa-arrow-up-right"></i>
           </div>
-        </div>
+        </a>
+
+        <!-- LinkedIn -->
+        <a
+          href="https://www.linkedin.com/in/omar-walid-b227b3322?utm_source=share_via&utm_content=profile&utm_medium=member_ios"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="contact-card reveal-right"
+        >
+          <div class="contact-card-icon icon-linkedin-card">
+            <i class="fab fa-linkedin-in"></i>
+          </div>
+          <div class="contact-card-body">
+            <small>LinkedIn</small>
+            <strong>Omar Walid</strong>
+            <span>Connect professionally</span>
+          </div>
+          <div class="contact-card-arrow">
+            <i class="fas fa-arrow-up-right"></i>
+          </div>
+        </a>
+
       </div>
-
     </div>
   </section>
 
@@ -1184,7 +1014,7 @@
     <p>© 2025 <span>Omar Walid Omar Taha</span> — Mechatronics Engineer & Technical Support Manager</p>
     <div class="footer-socials">
       <a href="mailto:womar6952@gmail.com" class="footer-social" title="Email"><i class="fas fa-envelope"></i></a>
-      <a href="https://www.linkedin.com/in/omar-walid-b227b3322" target="_blank" rel="noopener noreferrer" class="footer-social" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+      <a href="https://www.linkedin.com/in/omar-walid-b227b3322?utm_source=share_via&utm_content=profile&utm_medium=member_ios" target="_blank" rel="noopener noreferrer" class="footer-social" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
     </div>
   </footer>
 
@@ -1211,6 +1041,16 @@
     function toggleMenu() {
       document.getElementById('mobileMenu').classList.toggle('open');
     }
+
+    /* ── Smooth scroll for all internal anchor links (JS fallback for older Safari) ── */
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const target = document.querySelector(this.getAttribute('href'));
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
 
     /* ── Scroll reveal ── */
     const revealObserver = new IntersectionObserver((entries) => {
@@ -1250,156 +1090,6 @@
 
     const heroStats = document.querySelector('.hero-stats');
     if (heroStats) statsObserver.observe(heroStats);
-
-    /* ================================================================
-       EMAILJS — CONTACT FORM
-       ================================================================
-
-       SETUP GUIDE (takes ~5 minutes):
-       ─────────────────────────────────────────────────────────────────
-       1. Create a free account at https://www.emailjs.com
-          (Free tier: 200 emails/month, no backend required.)
-
-       2. Add an Email Service:
-          Dashboard → Email Services → Add New Service
-          Connect your Gmail / Outlook / etc.
-          Copy the generated SERVICE ID  →  paste into EMAILJS_SERVICE_ID below.
-
-       3. Create an Email Template:
-          Dashboard → Email Templates → Create New Template
-          Use these exact template variables in your template body:
-            {{from_name}}    — sender's name
-            {{from_email}}   — sender's email (set as Reply-To)
-            {{subject}}      — message subject
-            {{message}}      — message body
-          Copy the generated TEMPLATE ID  →  paste into EMAILJS_TEMPLATE_ID below.
-
-       4. Get your Public Key:
-          Dashboard → Account → API Keys → Public Key
-          Paste it into EMAILJS_PUBLIC_KEY below.
-
-       5. That's it — no server, no backend, just save & deploy.
-       ================================================================ */
-
-    /* ── YOUR EMAILJS CREDENTIALS — replace with real values ── */
-    const EMAILJS_PUBLIC_KEY   = 'YOUR_PUBLIC_KEY_HERE';   // e.g. 'abc123XYZ'
-    const EMAILJS_SERVICE_ID   = 'YOUR_SERVICE_ID_HERE';   // e.g. 'service_xxxxxxx'
-    const EMAILJS_TEMPLATE_ID  = 'YOUR_TEMPLATE_ID_HERE';  // e.g. 'template_xxxxxxx'
-
-    /* ── Initialise EmailJS with your public key ── */
-    (function () {
-      if (typeof emailjs !== 'undefined') {
-        emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-      }
-    })();
-
-    /* ── Simple email regex for client-side validation ── */
-    function isValidEmail(email) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-    }
-
-    /* ── Show an inline validation error ── */
-    function showError(msg) {
-      const err = document.getElementById('cf-error');
-      err.textContent = msg;
-      err.style.display = 'block';
-    }
-
-    /* ── Clear validation error ── */
-    function clearError() {
-      const err = document.getElementById('cf-error');
-      err.textContent = '';
-      err.style.display = 'none';
-    }
-
-    /* ── Reveal the success overlay ── */
-    function showSuccess() {
-      document.getElementById('cf-success').classList.add('visible');
-    }
-
-    /* ── "Send another message" — hide overlay & reset form ── */
-    function dismissSuccess() {
-      document.getElementById('cf-success').classList.remove('visible');
-      document.getElementById('cf-name').value    = '';
-      document.getElementById('cf-email').value   = '';
-      document.getElementById('cf-subject').value = '';
-      document.getElementById('cf-message').value = '';
-      clearError();
-    }
-
-    /* ── Main submit handler ── */
-    function handleFormSubmit(btn) {
-
-      /* 1. Read field values */
-      const name    = document.getElementById('cf-name').value.trim();
-      const email   = document.getElementById('cf-email').value.trim();
-      const subject = document.getElementById('cf-subject').value.trim();
-      const message = document.getElementById('cf-message').value.trim();
-
-      /* 2. Client-side validation */
-      clearError();
-      if (!name) {
-        showError('Please enter your name.');
-        document.getElementById('cf-name').focus();
-        return;
-      }
-      if (!email || !isValidEmail(email)) {
-        showError('Please enter a valid email address.');
-        document.getElementById('cf-email').focus();
-        return;
-      }
-      if (!subject) {
-        showError('Please enter a subject.');
-        document.getElementById('cf-subject').focus();
-        return;
-      }
-      if (!message) {
-        showError('Please write a message before sending.');
-        document.getElementById('cf-message').focus();
-        return;
-      }
-
-      /* 3. Check EmailJS is loaded */
-      if (typeof emailjs === 'undefined') {
-        showError('Email service failed to load. Please try refreshing the page.');
-        return;
-      }
-
-      /* 4. Put the button into loading state */
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> &nbsp;Sending…';
-      btn.classList.add('loading');
-      btn.disabled = true;
-
-      /* 5. Build the template parameters — must match your EmailJS template variables */
-      const templateParams = {
-        from_name  : name,
-        from_email : email,
-        subject    : subject,
-        message    : message
-      };
-
-      /* 6. Send via EmailJS */
-      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
-        .then(function (response) {
-          /* ── SUCCESS ── */
-          console.log('EmailJS OK', response.status, response.text);
-          btn.innerHTML = originalHTML;
-          btn.classList.remove('loading');
-          btn.disabled = false;
-          showSuccess();   /* reveal the green overlay */
-        })
-        .catch(function (error) {
-          /* ── ERROR ── */
-          console.error('EmailJS error:', error);
-          btn.innerHTML = originalHTML;
-          btn.classList.remove('loading');
-          btn.disabled = false;
-          showError(
-            'Sorry, something went wrong. Please email directly: womar6952@gmail.com'
-          );
-        });
-    }
   </script>
 </body>
 </html>
